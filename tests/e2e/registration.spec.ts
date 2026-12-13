@@ -90,7 +90,7 @@ test("signing up with an email that uses Google offers Continue with Google", as
 test("E2E-01 (until the feed exists): sign up, verify, onboard", async ({ page }) => {
   const email = uniqueEmail();
   await page.goto("/");
-  await page.getByRole("link", { name: "Sign up with email" }).click();
+  await page.getByRole("link", { name: "Sign up with email" }).first().click();
 
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill("a long enough password");

@@ -11,7 +11,8 @@ import { cn } from "@/lib/utils/cn";
 
 // Heart on the post page (P2-05, LIKE-01, F-20 step 1): filled at once and put back with a toast if
 // the request fails. Signed-out visitors go to sign-in and come back (OD-29). The person who
-// wrote the post also sees "{n} likes" (LIKE-02); nobody else ever sees a count.
+// wrote the post also sees "{n} likes" (LIKE-02); nobody else ever sees a count. The heart pops
+// when the user likes (same dd-pop as Save), never on first render of an already-liked post.
 
 export function LikeButton({
   postId,
@@ -28,6 +29,7 @@ export function LikeButton({
   const pathname = usePathname();
   const [isLiked, setIsLiked] = useState(initialLiked);
   const [isBusy, setIsBusy] = useState(false);
+  const [hasToggled, setHasToggled] = useState(false);
 
   async function toggle() {
     if (!isSignedIn) {
@@ -36,6 +38,7 @@ export function LikeButton({
     }
     const next = !isLiked;
     setIsLiked(next);
+    setHasToggled(true);
     setIsBusy(true);
     try {
       await (next ? likePost(postId) : unlikePost(postId));
@@ -61,7 +64,14 @@ export function LikeButton({
         className,
       )}
     >
-      <Heart aria-hidden className={cn("size-5", isLiked && "fill-primary text-primary")} />
+      <Heart
+        aria-hidden
+        className={cn(
+          "size-5",
+          isLiked && "fill-primary text-primary",
+          isLiked && hasToggled && "animate-dd-pop",
+        )}
+      />
     </button>
   );
 }

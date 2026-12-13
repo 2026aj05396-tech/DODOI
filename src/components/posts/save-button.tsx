@@ -2,6 +2,7 @@
 
 import { Bookmark } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 
 import { openCollectionPicker } from "@/components/collections/collection-picker";
 import { setSaved, useIsSaved } from "@/components/collections/saved-store";
@@ -14,7 +15,8 @@ import { savePost, unsavePost } from "@/lib/api-client/saves";
 import { cn } from "@/lib/utils/cn";
 
 // Save / unsave from a card (FEED-04, COLL-01, USER_FLOWS F-09; `1c`/`2b`): paper circle with a
-// bookmark; saved = coral fill with a pop. Optimistic: shows at once and goes back with a toast if
+// bookmark; saved = coral fill with a pop that plays only when the user saves here (not on first
+// render of an already-saved post). Optimistic: shows at once and goes back with a toast if
 // the request fails. After saving, the toast offers "Add to collection"; after unsaving (which
 // also empties it from every collection) it offers Undo, which restores both (PO decision, P1-25).
 // Signed-out visitors go to sign-in and come back here (OD-29). Offline, nothing is queued
@@ -49,6 +51,7 @@ export function SaveButton({
   const isSaved = useIsSaved(postId, initialSaved);
   const isOnline = useIsOnline();
   const isUnavailable = isSignedIn && !isOnline;
+  const [hasToggled, setHasToggled] = useState(false);
 
   async function save() {
     setSaved(postId, true);
@@ -104,6 +107,7 @@ export function SaveButton({
       showToast({ message: `You're offline. ${OFFLINE_HINT}.` });
       return;
     }
+    setHasToggled(true);
     void (isSaved ? unsave() : save());
   }
 
@@ -123,7 +127,11 @@ export function SaveButton({
     >
       <Bookmark
         aria-hidden
-        className={cn("size-4.5", isSaved && "animate-dd-pop text-selected-border")}
+        className={cn(
+          "size-4.5",
+          isSaved && "text-selected-border",
+          isSaved && hasToggled && "animate-dd-pop",
+        )}
         fill={isSaved ? "currentColor" : "none"}
         strokeWidth={1.8}
       />

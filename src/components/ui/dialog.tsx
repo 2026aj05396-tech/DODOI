@@ -9,7 +9,9 @@ import { cn } from "@/lib/utils/cn";
 
 // Modal surfaces. `dialog` is centred; `sheet` slides up from the bottom on mobile (collection
 // picker, filters) and becomes a centred panel from md up. Radix handles focus trapping and
-// returns focus to the trigger on close (UI_UX_GUIDELINES §7).
+// returns focus to the trigger on close (UI_UX_GUIDELINES §7). Motion (§2.5): the backdrop fades;
+// a phone sheet slides up from the bottom edge and back down; dialogs, and sheets from md, fade and
+// scale from .96. Radix keeps the content mounted until the closed-state animation ends.
 
 export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;
@@ -21,9 +23,9 @@ const contentVariants = cva(
     variants: {
       layout: {
         dialog:
-          "top-1/2 left-1/2 max-h-[90dvh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg",
+          "top-1/2 left-1/2 max-h-[90dvh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg data-[state=closed]:animate-dd-dialog-out data-[state=open]:animate-dd-dialog-in",
         sheet:
-          "inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-lg pb-[max(1.5rem,env(safe-area-inset-bottom))] md:inset-x-auto md:top-1/2 md:bottom-auto md:left-1/2 md:w-full md:max-w-md md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-lg",
+          "inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-lg pb-[max(1.5rem,env(safe-area-inset-bottom))] data-[state=closed]:animate-dd-sheet-out data-[state=open]:animate-dd-sheet-in md:inset-x-auto md:top-1/2 md:bottom-auto md:left-1/2 md:w-full md:max-w-md md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-lg md:data-[state=closed]:animate-dd-dialog-out md:data-[state=open]:animate-dd-dialog-in",
       },
     },
     defaultVariants: { layout: "dialog" },
@@ -45,7 +47,7 @@ export function DialogContent({
 }: DialogContentProps) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-inverse/40" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-inverse/40 data-[state=closed]:animate-dd-fade-out data-[state=open]:animate-dd-fade-in" />
       <DialogPrimitive.Content className={cn(contentVariants({ layout }), className)} {...props}>
         {children}
         <DialogPrimitive.Close

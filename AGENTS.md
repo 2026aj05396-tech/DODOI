@@ -14,3 +14,11 @@ Read [docs/AI_DEVELOPMENT_RULES.md](docs/AI_DEVELOPMENT_RULES.md) before any cha
 
 - **Docs in the same change.** Every request, flow change, copy change, design update or decision the product owner mentions is written into the docs in the same change as the code — README §2 for decisions, then the documents in the map in AI_DEVELOPMENT_RULES §13.
 - **No git writes.** Leave every change uncommitted; the product owner does all git operations (§11).
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

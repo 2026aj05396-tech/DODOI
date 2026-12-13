@@ -6,9 +6,13 @@ import { useSyncExternalStore } from "react";
 
 // Short, actionable toasts (UI_UX_GUIDELINES §4): auto-dismiss after at least 5 s, pause on
 // hover/focus (Radix), optional single action such as "Undo". Render <Toaster /> once in the root
-// layout and call `showToast()` from client code.
+// layout and call `showToast()` from client code. Motion (§2.5): slides in from the bottom edge and
+// leaves the same way; a swipe down follows the finger, springs back if let go early and otherwise
+// continues off-screen. A closing toast stays in the list until its exit animation has played.
 
 const MIN_DURATION_MS = 5000;
+/** Longer than the longest exit animation (dd-toast-out, 200ms). */
+const EXIT_MS = 300;
 
 export type ToastOptions = {
   message: string;
@@ -16,7 +20,7 @@ export type ToastOptions = {
   durationMs?: number;
 };
 
-type ToastEntry = ToastOptions & { id: number };
+type ToastEntry = ToastOptions & { id: number; open: boolean };
 
 let toasts: ToastEntry[] = [];
 let nextId = 1;
@@ -32,14 +36,19 @@ function subscribe(listener: () => void): () => void {
 }
 
 function dismissToast(id: number): void {
-  toasts = toasts.filter((entry) => entry.id !== id);
+  if (!toasts.some((entry) => entry.id === id && entry.open)) return;
+  toasts = toasts.map((entry) => (entry.id === id ? { ...entry, open: false } : entry));
   emit();
+  setTimeout(() => {
+    toasts = toasts.filter((entry) => entry.id !== id);
+    emit();
+  }, EXIT_MS);
 }
 
 /** Shows a toast. Returns a function that dismisses it early. */
 export function showToast(options: ToastOptions): () => void {
   const id = nextId++;
-  toasts = [...toasts, { ...options, id }];
+  toasts = [...toasts, { ...options, id, open: true }];
   emit();
   return () => dismissToast(id);
 }
@@ -58,11 +67,12 @@ export function Toaster() {
       {entries.map((entry) => (
         <ToastPrimitive.Root
           key={entry.id}
+          open={entry.open}
           duration={Math.max(entry.durationMs ?? MIN_DURATION_MS, MIN_DURATION_MS)}
           onOpenChange={(open) => {
             if (!open) dismissToast(entry.id);
           }}
-          className="flex animate-dd-up items-center gap-3 rounded-card bg-inverse px-4 py-3 text-control text-inverse-foreground shadow-float"
+          className="flex items-center gap-3 rounded-card bg-inverse px-4 py-3 text-control text-inverse-foreground shadow-float data-[state=closed]:not-data-[swipe=end]:animate-dd-toast-out data-[state=open]:animate-dd-toast-in data-[swipe=cancel]:translate-y-0 data-[swipe=cancel]:transition-[translate] data-[swipe=cancel]:duration-200 data-[swipe=cancel]:ease-(--ease-out-strong) data-[swipe=end]:animate-dd-toast-swipe-out data-[swipe=move]:translate-y-(--radix-toast-swipe-move-y)"
         >
           <ToastPrimitive.Description className="flex-1">
             {entry.message}

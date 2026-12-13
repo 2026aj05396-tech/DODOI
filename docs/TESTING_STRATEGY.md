@@ -153,42 +153,12 @@ Defined now so it is not forgotten; implemented in P4. **P4-00 additions (2026-1
   | Sign in | 0.82 s | 0.000 | 60 ms | 245 KB |
   | Feed (signed in, 1 card) | 0.85 s (first card image) | 0 | 70 ms (PO Lighthouse) | — |
 
-  Feed history: 8.1 s on the dev server (skeleton until hydration, lazy image) → PO Lighthouse on a production build: 3.9 s estimated, ~1.04 s observed (load delay 200 ms, load 120 ms, render delay 700 ms) → render delay fixed (the server's cards no longer fade in from opacity 0, which Chrome does not count as painted) and `Link: rel=preconnect` to Cloudinary: 0.42 s unthrottled, 0.85 s throttled. React still holds the swap from skeleton to content ~300 ms after the skeleton's first paint (its reveal throttle); that is React's design and is left alone. Images were sent at full upload size before P1-31; every content image now has a Cloudinary `srcSet` (320–1920px, `c_limit`) and `sizes` for its slot; avatars are delivered at 256px.
+- **Landing redesign (2026-12-13, Lighthouse 12.8.2 default mobile — simulated 4× CPU, 150 ms RTT, 1.6 Mbps — production build on Next 16.5.1, local machine; median of 3).** Measured side by side with the previous landing (last commit, same machine and settings), because the P1-31 numbers above came from a different setup:
 
-## 8b. Accessibility Checks (P1-31)
+  | Page | LCP | CLS | TBT | Perf | Bytes |
+  |---|---|---|---|---|---|
+  | Previous landing `/` (HEAD) | 2.9 s (h1) | 0 | 40 ms | 95–97 | 531 KB |
+  | New landing, as first built | 4.2 s (h1) | 0 | 30 ms | 83–89 | 720 KB |
+  | New landing, hero photo desktop-only (shipped) | 3.4 s (h1) | 0 | 80 ms | 89–92 | 679 KB |
 
-- `tests/e2e/accessibility.spec.ts`: axe (WCAG 2.0/2.1/2.2 A + AA tags) on every Phase 1 screen — signed out, onboarding, signed in, admin, theme — at 390, 834 and 1280px; serious/critical violations fail. Plus a keyboard sweep (30 Tab stops on feed, explore, post, saved, account at 390 and 1280): every focused element visible and showing the focus ring.
-- Manual keyboard walkthrough (PO): sign in → onboarding → feed (save, Not interested, Load more) → post (gallery arrows, tick a step, collection picker, Escape) → saved → settings, using only Tab/Shift+Tab/Enter/Space/Escape/arrows.
-
-## 8c. Voice typing tests (P2-10, built 2026-10-30)
-
-Real speech cannot be automated, so the browser API is faked.
-- **Helper:** `tests/helpers/fake-speech.ts` — a fake `SpeechRecognition` that lets a test emit interim and final results, errors (`not-allowed`, `no-speech`, `network`, `service-not-allowed`) and `end`.
-- **Unit (hook):** start/stop, interim vs final text, inserts at the cursor, stops on blur/page hide/offline, one listener at a time, unsupported → not offered, `en-IN` set.
-- **Component:** `VoiceInputButton` states (idle, listening, disabled offline, error messages), `aria-pressed` and name changes, live status, first-use note remembered; added to the `/dev/ui` axe check.
-- **Chat panel / composers:** dictated text lands in the field and is not sent until Send; sending stops listening.
-- **E2E-37** (`voice-typing.spec.ts`, mobile + desktop, fake injected with `addInitScript`): dictate into the create-post description, an AI chat message and a direct message; mic hidden when the API is missing; blocked microphone shows the message and typing still works; nothing is saved or sent by dictation alone. Added to the axe sweep.
-- **Headers test:** `Permissions-Policy` contains `microphone=(self)` and still disables camera, geolocation and the others.
-- **Manual (PO, per device):** Chrome Android, Chrome and Edge desktop, Safari iPhone (browser and installed app — dictation may not work in the installed app, to be recorded), Firefox (no button). Accuracy for Indian English and noisy rooms; permission prompt wording.
-- **Built:** `tests/helpers/fake-speech.ts`; `src/lib/utils/voice-text.test.ts` (9); `src/components/ui/voice-input.test.tsx` (17: unsupported, first-use note once, language, interim vs final, caret insertion, length limit, blocked / no-speech / unavailable messages, offline, page hidden, blur, send, one listener at a time, announcements); `chat-panel.test.tsx` (+3); `security-headers.test.ts` (+1); E2E-37 `tests/e2e/voice-typing.spec.ts` (comment dictation with the first-use note and an axe scan while listening, blocked microphone, no button without the API, create-post story and a step; mobile + desktop). Steps, messages, journal, help requests and Plan a project share the same hook and are covered by the unit tests plus the manual check below, not one E2E each.
-- **Gotcha:** the E2E server on port 3100 is reused when it is already running, so a header or code change needs that server stopped (and rebuilt) before E2E results mean anything.
-- Not run in CI: real speech, real microphones.
-
-## 9. Running Tests
-
-| Command | Runs |
-|---|---|
-| `pnpm test` | Unit + component + integration |
-| `pnpm test:watch` | Vitest watch mode |
-| `pnpm test:e2e` | Playwright E2E + a11y (starts app against test DB) |
-| `pnpm test:e2e --ui` | Playwright UI mode |
-
-CI (GitHub Actions, OD-24) runs lint, typecheck, `pnpm test` and E2E on every pull request.
-
-## 10. Rules
-
-- Bug fixes include a regression test that fails before the fix.
-- Tests must not depend on order or on real network services.
-- Never skip or delete a failing test to make a build pass; report it.
-- E2E runs fully parallel against one server, so timing differs from a single test. Wait for the page to load (`page.waitForLoadState()`) before submitting a form a redirect just opened: a submit before hydration posts back to the same page (`method="post"`) and nothing happens. Assertions wait up to 10 s (`expect.timeout` in `playwright.config.ts`), since sign-in flows chain several redirects; a test that signs in several users gets a longer test budget (`test.describe.configure({ timeout })`). Fix timing this way rather than with local retries.
-- Report tests not run in every session summary (AI_DEVELOPMENT_RULES §9).
+  Accessibility 100 and Best Practices 100 in every run. Observed (unthrottled) LCP is ~0.2 s; the simulated LCP is render delay, because Lighthouse charges every request started before that first paint (fonts 137 KB, JS ~217 KB, early photos) to LCP. Tried and rejected: a faster or static headline (no change, 4.2 s). Kept: the craft-table background is a CSS `image-set()` only from 1024px, so phones and tablets never fetch it. Still above the 2.5 s target in this lab; re-check on the production host (CDN, HTTP/2) after deploy.

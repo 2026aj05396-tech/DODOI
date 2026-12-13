@@ -117,7 +117,7 @@ Each requirement has an ID used by the roadmap, API spec and tests.
 
 | ID | Requirement |
 |---|---|
-| ONB-01 | Welcome screen with sign-up / log-in entry (design `1a`), shown before authentication |
+| ONB-01 | Welcome screen with sign-up / log-in entry, shown before authentication (the responsive landing at `/`; replaced design `1a`/`2a` on 2026-12-13, PO) |
 | ONB-02 | Select multiple interests from predefined skills |
 | ONB-03 | Search the skill list |
 | ONB-04 | Add a custom interest when none fits |
