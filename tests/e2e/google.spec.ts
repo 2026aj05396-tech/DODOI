@@ -28,7 +28,7 @@ test("a new Google user confirms their age once, then goes to onboarding", async
   await googleWill(page, { signInAs: uniqueEmail() });
   await page.goto("/");
 
-  await page.getByRole("button", { name: "Continue with Google" }).click();
+  await page.getByRole("button", { name: "Continue with Google" }).first().click();
 
   await expect(page).toHaveURL(/\/confirm-age\?returnTo=%2F$/);
   // Submitted before hydration, the form posts back to itself (method="post") and nothing happens.

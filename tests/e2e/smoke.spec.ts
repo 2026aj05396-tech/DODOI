@@ -19,19 +19,21 @@ test(
   },
 );
 
-test("the welcome page shows design 1a on mobile and the 2a landing on desktop", async ({
+test("the welcome page is one responsive page with sign-up in the header", async ({
   page,
   isMobile,
 }) => {
   await page.goto("/");
 
-  const joinFree = page.getByRole("link", { name: "Join free" });
+  const header = page.locator("header").first();
+  await expect(header.getByRole("link", { name: "Join free" })).toBeVisible();
+  await expect(header.getByRole("link", { name: "Log in" })).toBeVisible();
+  const sectionNav = page.getByRole("navigation", { name: "On this page" });
   if (isMobile) {
-    await expect(joinFree).toBeHidden();
-    await expect(page.getByRole("link", { name: "Log in" })).toBeVisible();
+    await expect(sectionNav).toBeHidden();
   } else {
-    await expect(joinFree).toBeVisible();
-    await expect(page.getByText("A creative space for curious makers")).toBeVisible();
+    await sectionNav.getByRole("link", { name: "How it works" }).click();
+    await expect(page).toHaveURL(/#how-it-works$/);
   }
 });
 
@@ -98,16 +100,12 @@ test("the app can be installed: manifest, icons and Apple touch icon", async ({
   }
 });
 
-test("Discover in the desktop header leads to Explore after signing in", async ({
-  page,
-  isMobile,
-}) => {
-  test.skip(isMobile, "The product areas are in the desktop header only.");
+test("Explore in the footer leads to Explore after signing in", async ({ page }) => {
   await page.goto("/");
 
   await page
-    .getByRole("list", { name: "What you can do on dodoi" })
-    .getByRole("link", { name: "Discover" })
+    .getByRole("navigation", { name: "Footer" })
+    .getByRole("link", { name: "Explore" })
     .click();
 
   await expect(page).toHaveURL(/\/sign-in\?returnTo=%2Fexplore$/);

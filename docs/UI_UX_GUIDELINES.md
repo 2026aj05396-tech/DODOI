@@ -82,7 +82,7 @@ Implemented in `src/styles/tokens.css` and mapped to Tailwind utilities in `src/
 | Accents | `bg-butter`, `bg-blush`, `bg-lavender`, `bg-lavender-strong`, `bg-mint`, `bg-sky`, `bg-coral`, `text-plum` | tile accents |
 | Patterns | `bg-pattern-{butter,blush,lavender,mint,sky,coral,new-to-you}`, `bg-ai-paper` | §2.3 |
 
-Type scale: `text-hero`, `text-hero-web`, `text-title`, `text-title-web`, `text-greeting(-web)`, `text-section`, `text-card-title(-web)`, `text-body-lg(-web)`, `text-body`, `text-meta(-web)`, `text-chip`, `text-overline`, `text-tab`. Radii: `rounded-xs/sm/md/card/lg/xl/full`. Shadows: `shadow-hover/float/frame`. Motion: `animate-dd-up/pop/stripe/twinkle/pulse/pulse-soft` (no `float`: removed 2026-10-28), easing `ease-soft`.
+Type scale: `text-hero`, `text-hero-web`, `text-title`, `text-title-web`, `text-greeting(-web)`, `text-section`, `text-card-title(-web)`, `text-body-lg(-web)`, `text-body`, `text-meta(-web)`, `text-chip`, `text-overline`, `text-tab`. Radii: `rounded-xs/sm/md/card/lg/xl/full`. Shadows: `shadow-hover/float/frame`. Motion: `animate-dd-up/pop/stripe/twinkle/pulse/pulse-soft`, overlays `animate-dd-fade-in/out`, `dd-dialog-in/out`, `dd-sheet-in/out`, `dd-toast-in/out/swipe-out`, landing `animate-dd-deal/rise/wipe` (no `float`: removed 2026-10-28), easing `ease-soft`, `ease-(--ease-out-strong)`, `ease-(--ease-drawer)`.
 
 **Contrast notes (computed from design values, to be re-verified with a checker):**
 - Ink on paper, ink on coral (primary buttons), muted on paper, brick on paper, leaf on paper: pass WCAG AA for normal text.
@@ -110,7 +110,7 @@ Implement as Tailwind utilities (`bg-pattern-butter`, …). Skill accent assignm
 
 | Role | Design | Status |
 |---|---|---|
-| All UI and headings | **DM Sans** (Google Fonts, SIL Open Font License — free) 400 / 500 / 700 + 400 italic, optical-size axis 9–40; fallback `system-ui, sans-serif`. Load with `next/font/google` (self-hosted at build, no runtime Google request) | CONFIRMED (design updated from Calibri) |
+| All UI and headings | **DM Sans** (Google Fonts, SIL Open Font License — free) 400 / 500 / 700 + 400 italic (+ 300 italic for the landing's light-italic display lines, same variable font, 2026-12-13), optical-size axis 9–40; fallback `system-ui, sans-serif`. Load with `next/font/google` (self-hosted at build, no runtime Google request) | CONFIRMED (design updated from Calibri) |
 
 Single typeface; hierarchy comes from size, weight and tight letter-spacing (`-0.02em` on headings, `-0.03em` on hero).
 
@@ -158,6 +158,15 @@ Minimum body size 15px in design; inputs must be ≥ 16px on mobile to avoid iOS
 | `ddStripe` | stripe drift 2.5s loop | "New to you" card |
 | `ddTwinkle` | sparkle rotate/scale 2.4s | AI icon |
 | `ddPulse` / `ddPulseSoft` | ring pulse | Notification dot, current journal entry |
+| `--ease-out-strong` | `cubic-bezier(.23,1,.32,1)` | Overlays, toasts, landing entrance (added 2026-12-13) |
+| `--ease-drawer` | `cubic-bezier(.32,.72,0,1)` | Bottom sheets (added 2026-12-13) |
+| Dialog / sheet | Backdrop fades 200ms in / 150ms out. Phone sheet slides up from the bottom edge 400ms, down 250ms (`--ease-drawer`). Dialogs, and sheets from 768px, fade + scale .96 → 1, 200ms in / 150ms out | `components/ui/dialog.tsx` (all sheets and dialogs) |
+| Toast | Slides up from the bottom edge 400ms, leaves the same way 200ms; a swipe down follows the finger, springs back (200ms) or continues off-screen | `components/ui/toast.tsx` |
+| Like / Save pop | `ddPop` on the heart and bookmark only when the user taps, never on first render | `like-button.tsx`, `save-button.tsx` |
+| Landing load | Once at first paint: headline words `ddRise` (40ms apart), photo pills in the headline `ddDeal`, coral underline `ddWipe` and one sparkle `ddSpin` under "tried yet."; collage polaroids and the "Today" note dealt in (`ddDeal`, `--deal-tilt`), coral thread `ddDraw` through the collage. Still afterwards. The intro copy and the call to action (Google button, email link) are static, visible and usable from the first frame (pre-commit review, 2026-12-13) | `components/marketing/landing/landing-hero.tsx` (PO, 2026-12-13) |
+| Landing scroll | CSS scroll-driven (`animation-timeline: view()`, inside `@supports`; without support the finished state shows): `.dd-scroll-deal` craft-wall polaroids and pinboard notes, `.dd-scroll-up` text, `.dd-scroll-thread` the "Follow the thread" line drawing down, `.dd-scroll-zoom` the pottery band settling from 1.08 to 1. One-shot per scroll position, no loops | `globals.css`, `components/marketing/landing/` |
+| Landing hover | Polaroids and notes straighten (`rotate: 0`) and lift 4px, 300ms `--ease-out-strong`; only on hover-capable pointers | Landing |
+| Tap highlight | `-webkit-tap-highlight-color: transparent`; press feedback is the scale, focus keeps its ring | Global |
 | Reduced motion | `prefers-reduced-motion: reduce` disables **all** animation and transitions (design rule) | Global |
 
 ### 2.6 Sizing
@@ -202,7 +211,7 @@ Spacing: page gutter 20px mobile (24px onboarding/welcome), 28px web feed, 56px 
 
 ### 3.3 Tablet (768–1279, design `3c`)
 - 76px icon rail (same as `2c`), no right rail, 2-column feed, search + avatar header, filter chips wrap, floating "Ask dodoi" pill bottom-right. No Log out on the rail (design `3c`); tablet users log out from their profile (`1i` account card).
-- **Landing (`2a`):** top bar (Discover · Learn · Community · Companion; Log in / Join free), hero left, animated mosaic right. **Built:** each tile shows a craft photo (`public/images/crafts/`) over its pattern, fading in once loaded; white label on a bottom scrim; "+ 40 more crafts" keeps a coral tint. The pattern is the placeholder and the fallback (`components/marketing/craft-photo.tsx`).
+- **Landing (redesign, PO 2026-12-13; replaces `1a`/`2a`):** one responsive page at every width — header over the hero (wordmark; section links Crafts · How it works · Inside dodoi from 768px; Log in / Join free). Hero: bold + light-italic headline with photo pills between words, Google button + "or sign up with email", taped polaroid collage; from 1024px the hero sits on a faded craft-table photo (below 1024px plain dotted paper — the photo is not fetched there, Lighthouse pass 2026-12-13). Then a dashed stitched seam, the craft wall (10 polaroids + real-skill chips), a full-width pottery-wheel band "Progress over perfection.", "Follow the thread" on lavender gingham (thread on the left on mobile, centred with alternating steps from 768px), a pinboard of notes over block-print stamps, "What will you make first?" over soft yarn, footer. Photos come from `public/images/crafts/` (THIRD_PARTY_NOTICES). The old mosaic (`LandingCraftTiles`) is still used on the auth screens.
 
 ## 4. Components (from design)
 
@@ -243,6 +252,7 @@ Primitives live in `src/components/ui/` (built in P0-10 on Radix via the `radix-
 | **AI pill / companion panel / chat bubbles** | 1c, 1e, 1f, 2c | **Built P4-02** (`components/layout/ask-dodoi.tsx`, `components/companion/`); the pill hides inside `/companion` |
 | **JournalTimeline** | 1g | P2 |
 | **EmptyState / ErrorState / OfflineBanner / Skeleton / Toast / CollectionPicker** | — | Not designed — build from system (DC-11 rule) |
+| **Dialog / Sheet / Toast motion** | — | Built from system (2026-12-13): enter and exit animations per §2.5, needs PO review on a phone |
 
 ## 5. Interaction Rules
 
@@ -282,8 +292,8 @@ Error messages: what happened + what to do next. No blame, jargon or codes in th
 
 | Screen (Phase 1) | Design | Notes |
 |---|---|---|
-| Landing (web) | `2a` | Built in P1-07 at `/` from 1024px. Tile radius 20px → `rounded-lg` (18px) and "Punch needle" 24px → `text-greeting` (22px), the nearest tokens |
-| Welcome + auth entry (mobile) | `1a` | Google / email / Log in on the welcome screen. Built in P1-07 at `/` (below 1024px; `2a` above); the Google button uses Google's official "G" logo (PO decision, branding guidelines) |
+| Landing (web) | `2a` | Built in P1-07 at `/` from 1024px; **replaced 2026-12-13** by the responsive mood-board landing (§3.3) at every width |
+| Welcome + auth entry (mobile) | `1a` | Google / email / Log in on the welcome screen. Built in P1-07 at `/` (below 1024px; `2a` above); **replaced 2026-12-13** by the responsive landing, which keeps Google, email and Log in; the Google button uses Google's official "G" logo (PO decision, branding guidelines) |
 | Sign up (email form), Sign in, Check email, Verify, Forgot/Reset password, Date of birth, Verify-email banner | — | Not designed — built from system in P1-07 following `1a` (wordmark top-left, 448px column); PO review pending |
 | Onboarding: interests | `1b` | |
 | Onboarding steps 2 (familiarity) and 3 (skills you can help with) | — | Defined in DC-18, not drawn — built from system in P1-11 (level chips per interest; can-help picker). Step headings: design 32px → `text-title` (28px) mobile, `text-title-web` (40px) from 768px; PO review pending |

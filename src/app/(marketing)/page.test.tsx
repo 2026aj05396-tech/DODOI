@@ -4,35 +4,52 @@ import { describe, expect, it } from "vitest";
 import WelcomePage from "./page";
 
 describe("WelcomePage", () => {
-  // Both layouts are in the DOM (CSS hides one per width; jsdom applies no CSS).
-  it("renders the mobile Welcome (1a) and the web Landing (2a) with the same ways in", () => {
+  // One responsive page for every width (mood-board landing, 2026-12-13).
+  it("renders one headline and the same ways in at the top and the close", () => {
     render(<WelcomePage />);
 
     expect(
-      screen.getAllByRole("heading", {
+      screen.getByRole("heading", {
         level: 1,
         name: "For the things you love making, and all the things you haven't tried yet.",
       }),
-    ).toHaveLength(2);
+    ).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "Continue with Google" })).toHaveLength(2);
-    for (const link of screen.getAllByRole("link", { name: "Sign up with email" })) {
-      expect(link).toHaveAttribute("href", "/sign-up");
-    }
+    const emailLinks = screen.getAllByRole("link", { name: /sign up with email/i });
+    expect(emailLinks).toHaveLength(2);
+    for (const link of emailLinks) expect(link).toHaveAttribute("href", "/sign-up");
     for (const link of screen.getAllByRole("link", { name: "Log in" })) {
       expect(link).toHaveAttribute("href", "/sign-in");
     }
-    expect(screen.getByRole("link", { name: "Join free" })).toHaveAttribute("href", "/sign-up");
+    for (const link of screen.getAllByRole("link", { name: "Join free" })) {
+      expect(link).toHaveAttribute("href", "/sign-up");
+    }
   });
 
-  it("links the product areas that have shipped and leaves the others as labels", () => {
+  it("has an in-page nav to each section and a footer with Explore", () => {
     render(<WelcomePage />);
 
-    const areas = screen.getByRole("list", { name: "What you can do on dodoi" });
-    expect(within(areas).getByRole("link", { name: "Discover" })).toHaveAttribute(
+    const nav = screen.getByRole("navigation", { name: "On this page" });
+    for (const [name, id] of [
+      ["Crafts", "crafts"],
+      ["How it works", "how-it-works"],
+      ["Inside dodoi", "inside"],
+    ] as const) {
+      expect(within(nav).getByRole("link", { name })).toHaveAttribute("href", `#${id}`);
+      expect(document.getElementById(id)).not.toBeNull();
+    }
+    const footer = screen.getByRole("navigation", { name: "Footer" });
+    expect(within(footer).getByRole("link", { name: "Explore" })).toHaveAttribute(
       "href",
       "/explore",
     );
-    expect(within(areas).getAllByRole("link")).toHaveLength(1);
-    expect(within(areas).getByText("Companion")).toBeVisible();
+  });
+
+  it("names only real dodoi crafts and keeps the AI caveat", () => {
+    render(<WelcomePage />);
+
+    const chips = screen.getByRole("list", { name: "More crafts on dodoi" });
+    expect(within(chips).getByText("Lippan art")).toBeInTheDocument();
+    expect(screen.getByText(/AI answers can be wrong/)).toBeInTheDocument();
   });
 });

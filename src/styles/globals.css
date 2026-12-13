@@ -140,6 +140,31 @@
   --shadow-frame: 0 12px 32px rgb(110 60 40 / 0.1);
 
   --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Fast start, long settle: popovers, dialogs, toasts, entrances (UI_UX_GUIDELINES §2.5). Named
+     so it doesn't replace Tailwind's own `ease-out`. */
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  /* iOS-like sheet curve for bottom sheets sliding up and down. */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Overlays (Radix dialog/sheet/toast): the closed-state animation keeps them mounted until it
+     ends. Exits are shorter than entrances. The literal curves are --ease-out-strong and
+     --ease-drawer. */
+  --animate-dd-fade-in: dd-fade-in 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  --animate-dd-fade-out: dd-fade-out 150ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+  --animate-dd-dialog-in: dd-dialog-in 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  --animate-dd-dialog-out: dd-dialog-out 150ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+  --animate-dd-sheet-in: dd-sheet-in 400ms cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-dd-sheet-out: dd-sheet-out 250ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+  --animate-dd-toast-in: dd-toast-in 400ms cubic-bezier(0.23, 1, 0.32, 1);
+  --animate-dd-toast-out: dd-toast-out 200ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+  --animate-dd-toast-swipe-out: dd-toast-swipe-out 150ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+  /* Landing entrance (plays once): a craft tile laid on the table, a headline word rising. */
+  --animate-dd-deal: dd-deal 700ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  --animate-dd-rise: dd-rise 650ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  /* The landing's round "Beginners welcome" sticker and the headline sparkle spin in once. */
+  --animate-dd-spin: dd-spin 900ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  /* Reveals an element left to right, like a thread being drawn across (landing headline). */
+  --animate-dd-wipe: dd-wipe 900ms cubic-bezier(0.65, 0, 0.35, 1) backwards;
 
   --animate-dd-up: dd-up 550ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   --animate-dd-pop: dd-pop 350ms ease-out;
@@ -217,6 +242,88 @@
       stroke-dashoffset: 0;
     }
   }
+  @keyframes dd-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes dd-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  /* `scale`, not `transform`, so it composes with the -translate-1/2 centring utilities. */
+  @keyframes dd-dialog-in {
+    from {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+  @keyframes dd-dialog-out {
+    to {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+  @keyframes dd-sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes dd-sheet-out {
+    to {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes dd-toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+  }
+  @keyframes dd-toast-out {
+    to {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+  }
+  /* Continues from where the finger let go (Radix sets --radix-toast-swipe-end-y). */
+  @keyframes dd-toast-swipe-out {
+    from {
+      transform: translateY(var(--radix-toast-swipe-end-y, 0));
+    }
+    to {
+      opacity: 0;
+      transform: translateY(calc(100% + 6rem));
+    }
+  }
+  /* Give each tile --deal-tilt (e.g. -3deg) for the angle it lands from. */
+  @keyframes dd-deal {
+    from {
+      opacity: 0;
+      transform: translateY(28px) rotate(var(--deal-tilt, 0deg)) scale(0.94);
+    }
+  }
+  /* A word rising out of its line; the parent clips it with overflow: hidden. */
+  @keyframes dd-rise {
+    from {
+      transform: translateY(105%);
+    }
+  }
+  @keyframes dd-spin {
+    from {
+      opacity: 0;
+      transform: rotate(-70deg) scale(0.6);
+    }
+  }
+  @keyframes dd-wipe {
+    from {
+      clip-path: inset(-50% 100% -50% 0);
+    }
+    to {
+      clip-path: inset(-50% 0 -50% 0);
+    }
+  }
   @keyframes dd-pulse-soft {
     0% {
       box-shadow: 0 0 0 0 rgb(244 167 157 / 0.7);
@@ -224,6 +331,64 @@
     100% {
       box-shadow: 0 0 0 10px rgb(244 167 157 / 0);
     }
+  }
+}
+
+/* Scroll-driven entrances for the landing page (UI_UX_GUIDELINES §2.5): each plays forward as its
+   element scrolls into view and back if scrolled away. Browsers without scroll timelines skip the
+   animation and show the finished element; reduced motion turns them off with everything else.
+   Keyframes live outside @theme so they are emitted even when no animate-* utility uses them. */
+@keyframes dd-scroll-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+/* Give the element --deal-tilt (e.g. -12deg) for the extra angle it lands from. */
+@keyframes dd-scroll-deal {
+  from {
+    opacity: 0;
+    transform: translateY(34px) rotate(var(--deal-tilt, 0deg)) scale(0.92);
+  }
+}
+@keyframes dd-scroll-down {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes dd-scroll-zoom {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@supports (animation-timeline: view()) {
+  .dd-scroll-up {
+    animation: dd-scroll-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 75%;
+  }
+  .dd-scroll-deal {
+    animation: dd-scroll-deal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 80%;
+  }
+  /* A thread drawn top to bottom as its section scrolls past. */
+  .dd-scroll-thread {
+    animation: dd-scroll-down linear both;
+    animation-timeline: view();
+    animation-range: entry 20% exit 60%;
+  }
+  /* A background photo settling from a slight zoom while it crosses the screen. */
+  .dd-scroll-zoom {
+    animation: dd-scroll-zoom linear both;
+    animation-timeline: view();
+    animation-range: entry 0% exit 0%;
   }
 }
 
@@ -270,6 +435,9 @@
     color: var(--foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    /* No grey flash on tap (Android/iOS): press feedback is the active:scale on each control,
+       and keyboard focus keeps its ring. */
+    -webkit-tap-highlight-color: transparent;
   }
 
   *,

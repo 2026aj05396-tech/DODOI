@@ -2,8 +2,8 @@ import { CraftPhoto } from "@/components/marketing/craft-photo";
 import { PatternTile, type PatternAccent } from "@/components/ui/pattern-tile";
 import { cn } from "@/lib/utils/cn";
 
-// The craft-tile collages from the design: Welcome 1a (mobile) and Landing 2a (web). Purely
-// decorative (aria-hidden). The tiles stay still: the design's floating loop is removed and
+// The craft-tile collage from Landing 2a, now shown beside the sign-in and sign-up forms (the
+// landing page itself has its own design since 2026-12-13). Purely decorative (aria-hidden). The tiles stay still: the design's floating loop is removed and
 // must not come back (PO, 2026-10-28; UI_UX_GUIDELINES §2.5).
 // Each tile shows a craft photo (public/images/crafts, Unsplash License) over its pattern; the
 // pattern stays as the placeholder and the fallback when a photo can't load.
@@ -53,67 +53,6 @@ function PhotoLabel({ children }: { children: string }) {
 }
 
 const ROW_SPAN = { 1: "", 2: "row-span-2", 3: "row-span-3" } as const;
-
-// Design 1a: 3 columns, 84px rows.
-const WELCOME_TILES: Tile[] = [
-  {
-    label: "crochet",
-    accent: "butter",
-    rows: 2,
-    photo: PHOTOS.crochet,
-  },
-  {
-    label: "sketch",
-    accent: "lavender",
-    rows: 1,
-    photo: PHOTOS.sketchbook,
-    position: "50% 40%",
-  },
-  { label: "clay", accent: "mint", rows: 2, photo: PHOTOS.clay },
-  {
-    label: "embroidery",
-    accent: "blush",
-    rows: 2,
-    photo: PHOTOS.embroidery,
-    position: "45% 55%",
-  },
-  {
-    label: "paint",
-    accent: "sky",
-    rows: 1,
-    photo: PHOTOS.watercolour,
-    position: "50% 70%",
-  },
-];
-
-// Three columns of the max-w-md mobile layout.
-const WELCOME_SIZES = "(min-width: 448px) 150px, 33vw";
-
-/** Welcome (1a): five craft tiles and a solid coral "+ 40 more". */
-export function WelcomeCraftTiles({ className }: { className?: string }) {
-  return (
-    <div aria-hidden className={cn("grid auto-rows-[84px] grid-cols-3 gap-2", className)}>
-      {WELCOME_TILES.map((tile) => (
-        <PatternTile
-          key={tile.label}
-          accent={tile.accent}
-          className={cn(
-            "relative flex items-end overflow-hidden rounded-md p-2.5 text-tab text-foreground-secondary",
-            ROW_SPAN[tile.rows],
-          )}
-        >
-          <CraftPhoto src={tile.photo} sizes={WELCOME_SIZES} position={tile.position} />
-          <PhotoLabel>{tile.label}</PhotoLabel>
-        </PatternTile>
-      ))}
-      <div className="relative flex items-end overflow-hidden rounded-md bg-primary p-2.5 text-tab text-foreground">
-        <CraftPhoto src={PHOTOS.moreCrafts} sizes={WELCOME_SIZES} />
-        <PhotoScrim className="bg-primary/75" />
-        <span className="relative">+ 40 more</span>
-      </div>
-    </div>
-  );
-}
 
 // Design 2a: 3 columns, 120px rows; 20px radius drawn, rounded-lg (18px) is the nearest token.
 const LANDING_TILES: Tile[] = [

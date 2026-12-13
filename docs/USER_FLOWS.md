@@ -54,7 +54,7 @@ Notation: `→` next step · `[Screen]` · `{System}` · `⚠` edge case.
 
 ### F-05 Onboarding (ONB-01…07)
 
-Entry: `[Welcome]` (design `1a`) is the pre-auth screen with "Continue with Google", "Sign up with email" and "Log in"; onboarding starts after authentication.
+Entry: `[Welcome]` (the responsive landing at `/`, which replaced design `1a`/`2a` on 2026-12-13) is the pre-auth screen with "Continue with Google", "Sign up with email" and "Log in" (in the hero, again at the close, Log in / Join free in the header); onboarding starts after authentication.
 
 1. *(removed — Welcome happens before auth)*
 2. `[Step 1 of 3 · Pick interests]` (design `1b`)
